@@ -1,0 +1,47 @@
+CLASS zeb_amdpsp DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+    INTERFACES if_amdp_marker_hdb.
+    TYPES: BEGIN OF typ_material,
+             matnr  TYPE matnr,
+             mtart  TYPE mtart,
+             plant  TYPE werks_d,
+             strloc TYPE lgort_d,
+           END OF typ_material.
+    TYPES: tt_material TYPE TABLE OF typ_material WITH DEFAULT KEY.
+    METHODS: get_materials
+      IMPORTING VALUE(im_soptions)  TYPE string
+      EXPORTING VALUE(ex_materials) TYPE tt_material
+                VALUE(ex_error)     TYPE string
+                VALUE(ex_a)         TYPE integer.
+*      RAISING CX_AMDP_ERROR.
+
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+CLASS zeb_amdpsp IMPLEMENTATION.
+  METHOD get_materials BY DATABASE PROCEDURE FOR HDB LANGUAGE
+                         SQLSCRIPT OPTIONS READ-ONLY USING mara mard.
+    declare lv_a integer;
+        DECLARE CONTINUE HANDLER FOR sqlEXCEPTION
+        BEGIN
+        select concat( ::sql_error_message, ::sql_error_code ) into ex_error from dummy;
+
+        END;
+
+    lv_a = 100 / 0;
+
+            it_base = select mara.matnr, mara.mtart, mard.werks as plant, mard.lgort as strloc from mara
+                                   left outer join mard on mara.matnr = mard.matnr;
+
+            EX_MATERIALS = APPLy_FILTER( :IT_BASE, :IM_SOPTIONS );
+
+*    EX_MATERIALS = APPLy_FILTER( MARA, :IM_SOPTIONS );
+EX_A = 10;
+  ENDMETHOD.
+
+ENDCLASS.
